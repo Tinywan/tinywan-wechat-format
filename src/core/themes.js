@@ -71,7 +71,7 @@ export function buildTheme(p, options = {}) {
     name: p.name,
     colors: c,
 
-    container: `max-width:677px;margin:0 auto;padding:0 16px;${body}font-family:${FONT};overflow-wrap:anywhere;`,
+    container: `max-width:677px;margin:0 auto;padding:0;${body}font-family:${FONT};overflow-wrap:anywhere;`,
 
     h1: `font-size:20px;font-weight:bold;text-align:center;color:${c.deep};line-height:30px;margin:32px 0 24px 0;font-family:${FONT};`,
 

@@ -29,7 +29,10 @@ const spacedListHtml = render('前文\n\n1. 第一项\n2. 第二项\n\n后文', 
 
 const checks = [
   ['容器 677px', html.includes('max-width:677px')],
-  ['容器左右边距 16px（微信编辑器预览必需）', html.includes('padding:0 16px')],
+  ['所有主题正文左右内边距为 0', themes.every(({ theme }) => {
+    const { style } = JSDOM.fragment(render('正文', { theme })).firstElementChild
+    return style.paddingLeft === '0px' && style.paddingRight === '0px'
+  })],
   ['h1 极简居中 20px', html.includes('font-size:20px;font-weight:bold;text-align:center;color:#1f5fa6;line-height:30px')],
   ['h2 居中样式', html.includes('font-size:18px;font-weight:bold;text-align:center;color:#1f5fa6;line-height:28px')],
   ['h2 数字色块', html.includes('border:1px solid #2273b8;border-radius:4px;color:#2273b8;font-weight:bold')],

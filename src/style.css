@@ -284,7 +284,7 @@ body {
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 0 0 1px #e8e6dc, 0 4px 24px rgba(0, 0, 0, 0.05);
-  padding: 8px 16px 32px;
+  padding: 8px 0 32px;
 }
 
 .empty {
