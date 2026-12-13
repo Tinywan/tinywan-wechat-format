@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "puppeteer": {
+    "skipDownload": true
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -12,6 +15,8 @@
   "dependencies": {
     "highlight.js": "^11.11.1",
     "markdown-it": "^14.3.3",
+    "mp-darkmode": "2.0.0-alpha.4",
+    "verify-article-structure": "0.2.33",
     "vue": "^3.5.44"
   },
   "devDependencies": {

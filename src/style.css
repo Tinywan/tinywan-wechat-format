@@ -139,7 +139,28 @@ body {
   font-weight: 500;
 }
 
-.toolbar .mode-switch {
+.preview-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 8px;
+}
+.toolbar button, .preview-controls button { white-space: nowrap }
+.preview-controls button, .preview-controls select {
+  font: inherit;
+  font-size: 13px;
+  color: #504e49;
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 10px;
+  background: #e8e6dc;
+  cursor: pointer;
+}
+.preview-controls button:hover { background: #dfddd0 }
+.preview-controls button:disabled { opacity: 0.55; cursor: default }
+.preview-controls .check { margin-left: auto; color: #1b365d }
+.preview-controls .mode-switch {
   display: flex;
   gap: 4px;
   background: #e8e6dc;
@@ -147,7 +168,7 @@ body {
   padding: 2px;
 }
 
-.toolbar .mode-switch button {
+.preview-controls .mode-switch button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -157,11 +178,11 @@ body {
   color: #6b6a64;
 }
 
-.toolbar .mode-switch button:hover:not(:disabled) {
+.preview-controls .mode-switch button:hover:not(:disabled) {
   background: #dfddd0;
 }
 
-.toolbar .mode-switch button.active {
+.preview-controls button[aria-pressed="true"] {
   background: #1b365d;
   color: #fff;
 }
@@ -171,14 +192,36 @@ body {
 }
 
 .preview-scroll.mobile .preview-sheet {
-  width: auto;
-  max-width: 390px;
+  width: var(--phone);
   margin: 0 auto;
-  border: 10px solid #141413;
-  border-radius: 28px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
-  padding: 4px 6px 24px;
-  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 0 0 6px #252521, 0 6px 24px #0002;
+  padding: 4px 0 24px;
+}
+.preview-sheet.dark {
+  background: #191919;
+  color: #ddd;
+  color-scheme: dark;
+}
+.can-scroll::after {
+  content: '左右滑动查看更多 →';
+  display: block;
+  text-align: right;
+  font: 12px/20px system-ui, sans-serif;
+  margin-top: 6px;
+  color: #586571;
+}
+.dark .can-scroll::after { color: #b9c0c7 }
+@media (max-width: 860px) {
+  .app .panes { flex-direction: column; padding: 10px; gap: 12px }
+  .panes .editor-pane { flex: 0 0 32% }
+  .panes .preview-pane { min-height: 0 }
+  .app .toolbar { margin: 8px auto 0; max-width: calc(100% - 16px); gap: 6px; padding: 6px }
+  .toolbar .sep, .toolbar .status { display: none }
+  .toolbar-group { justify-content: center }
+  .app .toolbar button { padding: 5px 8px }
+  .app .preview-controls { gap: 4px; padding: 0 }
+  .app .preview-controls button { padding: 5px 7px }
 }
 
 .panes {

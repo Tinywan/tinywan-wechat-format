@@ -14,7 +14,7 @@
 3. **渐变必降级**：所有 `linear-gradient` 前先写同位置纯色，旧内核回退到纯色。
 4. **结构扁平化**：不使用 `ul/ol/li`（微信粘贴易丢失），列表转为「段落 + 标记」。
 5. **主题可插拔**：渲染规则与颜色解耦，调色板 → 工厂 → 全量 token，一键换肤。
-6. **克制基线**（Kami × Kimi）：4px 间距网格；行距三档（标题 1.4 / 密排 1.6–1.7 / 阅读 1.7）；细线优先（2px 边线、1px 虚线仅用于分隔线），装饰收敛，强调色面积严控。
+6. **间距与层级**。区块间距以 4px 为基础，正文、列表、引用的字号和行高联动。下列数值采用默认设置。
 
 ---
 
@@ -49,12 +49,12 @@ padding: 0 16px;    /* 必须保留：置 0 后粘贴进微信编辑器预览会
 
 | 级别 | 字号 | 行高 | 颜色 | 对齐 | 其他 |
 |---|---|---|---|---|---|
-| h1 | 18px | 26px | `deep` | 居中 | 极简纯净留白，无背景色块；margin `36px 0 24px` |
-| h2 | 17px | 25px | `deep` | 居中 | 居中对齐，支持数字色块（chip），带文字等宽 1px 主色底横线；margin `48px 0 24px` |
-| h3 | 16px | 24px | `primary` | 左 | 主色字符竖杆 `▎` 前置（避免微信清除空 span）；margin `32px 0 16px` |
-| h4 | 16px | 24px | `deep` | 左 | 主色小方块 `▪` 前置；margin `0 0 14px` |
+| h1 | 20px | 30px | `deep` | 居中 | 上 32px，下 24px，可隐藏首个顶层主标题 |
+| h2 | 18px | 28px | `deep` | 居中 | 描边序号和浅色细线，上 40px，下 20px |
+| h3 | 16px | 26px | `deep` | 左 | 主色竖杆 `▎`，上 28px，下 12px |
+| h4 | 15px | 26px | `deep` | 左 | 主色小方块 `▪`，上 20px，下 10px |
 
-所有标题 `font-weight:bold`。h1 采用极简纯净留白风格，18px 居中加粗定调全文；h2 采用 17px 居中对齐，支持 01、02 数字描边色块（chip）并带文字等宽 1px 主色底横线；h3 采用 16px 主色字符竖杆 `▎` 前置强调；h4 继承深主色 + 前置主色小方块。
+标题统一使用 `font-weight:bold`，颜色和装饰随主题变化。
 
 ### 行距规范（规避微信 #2.3.2 误判）
 
@@ -62,21 +62,21 @@ padding: 0 16px;    /* 必须保留：置 0 后粘贴进微信编辑器预览会
 
 | 档位 | 值 | 应用 |
 |---|---|---|
-| 标题档 | 24px–26px | h1 (26px)、h2 (25px)、h3 (24px)、h4 (24px) |
-| 密排档 | 22px–27px | 列表 22px、引用 26px、代码 24px、表格 24px |
+| 标题档 | 26px–30px | h1 30px、h2 28px、h3 和 h4 26px |
+| 密排档 | 22px–26px | 列表和引用 26px、代码 22px、表格 24px |
 | 阅读档 | 26px | 正文段落（15px 字号下实测约 1.73 倍，通透自然） |
 
 ### h1 极简留白标题
 
-h1 作为文章主标题，摒弃笨重色块，采用极简留白排版，字号收束至 18px 居中加粗，开篇纯净通透：
+若公众号已经单独填写标题，可在「排版」中隐藏首个一级标题。源文件保持不变。
 
 ```css
-font-size: 18px;
+font-size: 20px;
 font-weight: bold;
 text-align: center;
 color: #1f5fa6;                 /* 主题深主色 deep */
-line-height: 26px;
-margin: 36px 0 24px 0;
+line-height: 30px;
+margin: 32px 0 24px 0;
 ```
 
 ### h2 数字色块与等宽底横线（chip + border-bottom）
@@ -91,17 +91,17 @@ font-size:14px;                               /* 两位数字收一档，保证�
 margin-right:10px; vertical-align:middle;
 ```
 
-同时，h2 内容整体包裹于行内块包装器中，在其下方呈现一条与文字/色块等宽的 1px 主色底边线，精致轻盈、视觉居中对齐：
+h2 底线与标题内容等宽，颜色使用主题的 `tableBorder`。
 
 ```css
 display: inline-block;
-border-bottom: 1px solid #2273b8;  /* 主色 primary 细横线 */
+border-bottom: 1px solid #d5e2ef;
 padding-bottom: 6px;              /* 文字与横线间的呼吸间距 */
 max-width: 100%;
 box-sizing: border-box;
 ```
 
-描边芯片呼应全局「细线优先」，与虚线分隔线、2px 引用边线同属一套克制语言；无渐变填充，天然免除降级问题。
+序号使用 1px 描边，无渐变填充。
 
 实现要点：core rule 在解析期产出中性 token（`h2_chip`/`h2_chip_close`），渲染期才套用 env 主题 —— 解析与配色解耦。
 
@@ -121,7 +121,7 @@ font-family:Optima,PingFangSC-regular,serif;
 
 ### h4 小方块标记
 
-h4 由渲染器在标题文字前注入 `<span style="color:{primary};font-weight:bold;">▪</span>&nbsp;`（复用 listMarker token，U+25AA BLACK SMALL SQUARE，主色加粗）；标题文字本身为 `deep` 色 16px 加粗，无竖条无底线。
+h4 文字使用 15px 深色粗体，前面保留主题色方块 `▪`。
 
 ---
 
@@ -130,12 +130,12 @@ h4 由渲染器在标题文字前注入 `<span style="color:{primary};font-weigh
 ```css
 font-size:15px; line-height:26px; letter-spacing:0.3px;
 color:#333; text-align:justify;
-margin:0 0 24px 0;
+margin:0 0 20px 0;
 ```
 
 - `text-align:justify` 两端对齐，中文排版更整齐；
 - `letter-spacing:0.3px` 微字距（1px → 0.5px 再收紧至 0.3px，去松散感）；
-- 段间距 24px（6×4 网格）：行高收紧后以段间留白补偿节奏。
+- 正文默认段距 20px，可在「排版」内调整。
 
 ### 文末居中
 
@@ -154,7 +154,8 @@ margin:0 0 24px 0;
 
 | 元素 | 输出 | 说明 |
 |---|---|---|
-| `**加粗**` | `<strong>` | 一律 `primary` 主题色字色、无下划线；文末区域内输出裸 `<strong>` |
+| `**加粗**` | `<strong>` | 正文深灰 `#222222`，引用和文末继承段落颜色 |
+| `==重点==` | `<strong>` | 主题色强调纯文本，代码内保留原样 |
 | `*斜体*` | `<em>` | 原样输出 |
 | `[链接](url)` | 主题色加粗 `<span>` + 灰色小字地址 | 公众号正文外链无效，链接文字保留 `color:${primary};font-weight:bold;word-break:break-all`，其后以 `（原始 URL）` 形式附灰色小字（12px / 22px / gray / `word-break:break-all`）供读者追溯；链接文字与 href 相同（裸链接）或为 `mailto:` 时不重复附地址 |
 | 软/硬换行 | `<br>` | — |
@@ -162,13 +163,13 @@ margin:0 0 24px 0;
 ### 行内代码
 
 ```css
-background:#f3f6f8; color:#4a7fa5;   /* blue-tech 取值 */
-border-radius:3px; padding:1px 6px;
-font-size:15px; font-family:Consolas,Menlo,monospace;
-word-break:break-all;
+background:#f3f6f8; color:#356485;   /* blue-tech 取值 */
+border-radius:4px; padding:2px 4px;
+font-size:14px; font-family:Consolas,Menlo,monospace;
+word-break:normal; overflow-wrap:anywhere;
 ```
 
-字号 15px 与正文一致（代码块为 14px）。`word-break:break-all`：justify 段落中长标识符若不折行，会整块挤到下一行，上一行余白被两端对齐均摊成字距拉伸。
+行内代码比正文小 1px，优先按自然断点换行，连续长串仍可拆分。
 
 ---
 
@@ -177,13 +178,13 @@ word-break:break-all;
 微信不保留 `ul/ol`，统一输出为 `<p>` + 标记。列表项公共样式：
 
 ```css
-font-size:15px; line-height:22px; letter-spacing:0.3px; color:#333;
+font-size:15px; line-height:26px; letter-spacing:0.3px; color:#333;
 text-align:left;                        /* 短句列表不用 justify，避免字距被拉散 */
 padding-left:14px; text-indent:-14px;   /* 悬挂缩进：折行后文字对齐首行文字 */
 margin:0 0 8px 8px;                     /* 项距 8px；整体左缩进 8px，标记不越过正文左缘 */
 ```
 
-列表作为整体与前后正文保持 16px 间距：列表前的普通段落将 `margin-bottom` 从 24px 调整为 16px，列表最后一项将 `margin-bottom` 从 8px 调整为 16px；中间各项仍为 8px，普通正文之间的 24px 段距不变。
+列表前后各留 16px，项间留 8px，正文段距单独设置。
 
 ### 标记统一为 10px 定宽 inline-block + 1 空格
 
@@ -213,13 +214,13 @@ margin:0 0 8px 8px;                     /* 项距 8px；整体左缩进 8px，�
 
 ## 8. 引用块
 
-输出为 `<section>` 卡片（非 `<blockquote>`），Kami 式细边线：
+普通引用沿用主题色。引用首行可使用 `[!NOTE]`、`[!TIP]` 或 `[!WARNING]`，分别显示蓝色提示、绿色建议和琥珀色注意。
 
 ```css
 /* 外框：显式指定 font-size 与 line-height，消除微信 #2.3.2 对包含多行文本的 section 容器的误判 */
 background:#f0f6fb;                     /* quoteBg，各主题统一调浅一档 */
-border-left:2px solid #2273b8;          /* 引用左线细边线，与全局 2px 边线同档；笔直无弧度 */
-padding:16px 20px; margin:0 0 20px 0;
+border-left:3px solid #2273b8; border-radius:6px;
+padding:16px; margin:0 0 20px 0;
 font-size:15px; line-height:26px;
 
 /* 段落 */
@@ -232,8 +233,8 @@ color:#333; margin:0;                    /* 末段，与正文同号 */
 
 | 规则 | 说明 |
 |---|---|
-| 签名行 | 以 `——` 开头的段落：13px、`gray` 色（`#8a94a0`）、line-height 23px |
-| 加粗着色 | 引用内 `**加粗**` 着 `primary` 色 |
+| 签名行 | 以 `——` 开头的段落：13px、`gray` 色（`#657180`）、line-height 23px |
+| 加粗着色 | 引用内的粗体继承引用文字颜色 |
 | 字距 | 引用文字 `letter-spacing:0.3px`，与正文字感一致 |
 
 ---
@@ -246,17 +247,17 @@ text-align:center; margin:0; font-size:0; line-height:0;
 
 /* 图片 */
 max-width:100%; display:block; margin:0 auto;
-border-radius:6px;                      /* 圆角分级：大图 6px，小元素 4px */
+border-radius:8px; /* 架构图为直角，截图增加细边框 */
 
 /* 图注 */
-font-size:13px; line-height:1.6; color:#8a94a0;
-text-align:center; margin:4px 0 24px 0;
+font-size:13px; line-height:22px; color:#657180;
+text-align:center; margin:8px 0 20px 0;
 ```
 
 规则：
 
 1. **base64 内嵌**：图片按文件名匹配用户上传的本地文件，命中则替换为 base64（微信不加载外链图）；
-2. **图注自动生成**：`图 N · alt`（alt 已含 `图 N ·` 前缀则不重复编号），N 为全文递增序号；alt 为空时取文件名；
+2. **图注自动生成**。保留已有图号，未编号时按顺序生成 `图 N · alt`。支持关闭全部图注或跳过封面，缺少 alt 时使用文件名。
 3. **未匹配警示**：未命中的图片加红色虚线外框（`outline:2px dashed #e06c75`）并计入顶部警告条。
 
 ---
@@ -264,26 +265,27 @@ text-align:center; margin:4px 0 24px 0;
 ## 10. 代码块（macOS 浅灰窗口与长行横滑）
 
 ```css
-/* 外层：超长代码行横向滚动 */
-display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;
+/* 双行表格宽度随正文变化，长行不参与列宽计算 */
+border-collapse:separate; border-spacing:0; width:100%; table-layout:fixed;
 margin:0 0 20px 0;
-/* 中层：双行表格承载圆点顶栏与代码区（微信最稳的结构载体） */
-border-collapse:separate; border-spacing:0; width:100%; margin:0;
 background:#e9edf1; border:none;
 border-radius:6px; overflow:hidden;
 /* 圆点顶栏 td：独立浅灰底与细分隔线 */
-background:#dde2e7; color:#8a919c; border:none; border-bottom:1px solid #d2d8df;
+background:#dde2e7; color:#606a76; border:none; border-bottom:1px solid #d2d8df;
 padding:8px 16px; font-size:12px; line-height:20px;
 font-weight:normal; letter-spacing:0; text-align:left;
 /* 代码区 td：左右 16px 内边距 */
 background:#e9edf1; border:none; padding:12px 16px 16px;
 text-align:left; white-space:nowrap; word-break:normal;
 word-wrap:normal; overflow-wrap:normal;
+/* 代码区 td 内的 section 单独横向滚动 */
+display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;
+margin:0; font-size:13px; line-height:22px;
 ```
 
-圆点依次使用 `●#ff5f56`、`●#ffbd2e`、`●#27c93f`，字号 16px、右侧间距 8px，以真实彩色字符而非空元素 + `border-radius:50%` 实现，避免微信清除空节点或剥离圆形样式。表格外框及两个单元格均显式 `border:none`，防止微信默认表格样式补回边框；顶栏仅保留 `1px` 下分隔线。语言标识只用于语法高亮，不再输出可见标签；圆点顶栏 `#dde2e7` 与代码区 `#e9edf1` 形成 macOS 浅灰窗口层次。除 `highlight.js/lib/common` 外，显式注册 Dockerfile 语言并支持 `docker` 别名，避免这类代码块静默退化为无高亮纯文本。
+顶栏使用三个 `●` 字符，颜色依次为 `#ff5f56`、`#ffbd2e`、`#188640`，字号 16px，右侧间距 8px。绿色圆点使用较深的色值，改善深色模式下的对比度。使用字符可以避免微信清除空节点或剥离圆形样式。表格和两个单元格均设置 `border:none`，顶栏仅保留 `1px` 下分隔线。顶栏背景为 `#dde2e7`，代码区背景为 `#e9edf1`。默认隐藏代码语言，可在「排版」中开启。除 `highlight.js/lib/common` 外，另注册 Dockerfile 语言和 `docker` 别名。
 
-代码只保留源码中的原始换行，不在手机端自动折行：每个代码行使用块级 `<span>` 而非 `<p>`，避免微信编辑器重写段落的白空格与断词样式；`white-space:nowrap` 配合 `\u00a0` 保留缩进与完整代码行，不再追加 `<wbr>` 折行点；`word-break:normal`、`word-wrap:normal`、`overflow-wrap:normal` 禁止从 token 中间断行。长行由外层 `max-width:100%`、`overflow-x:auto` 与 `-webkit-overflow-scrolling:touch` 承载横向滚动，代码单元格与每行继续显式 `text-align:left`，防止微信编辑器的两端对齐拉伸空格。
+每行代码使用块级 `<span>`，通过 `white-space:nowrap` 和 `\u00a0` 保留缩进和源码换行。代码单元格与每行均设置 `text-align:left`，避免微信编辑器的两端对齐拉伸空格。超长行在单元格内的 `<section>` 中横向滚动，顶栏和表格始终保持正文宽度。
 
 ### 代码行与序号（Line Numbers）
 
@@ -297,7 +299,7 @@ margin:0;
 
 /* 可选代码行号 */
 display:inline-block; text-align:right; margin-right:12px;
-color:#8a919c; font-family:Consolas,Menlo,monospace;
+color:#606a76; font-family:Consolas,Menlo,monospace;
 font-size:12px; line-height:22px; user-select:none;
 /* 宽度根据总行数动态计算（1~99 行统一 20px） */
 ```
@@ -307,17 +309,17 @@ font-size:12px; line-height:22px; user-select:none;
 - **微信行高合规**：行号显式定义 `font-size:12px; line-height:22px;`，彻底防御微信 `#2.3.2` 误判；
 - **工具栏快捷切换**：默认关闭以匹配简洁参考样式，顶部工具栏提供「行号」开关；
 - 空格硬化为 `\u00a0` 保对齐，不插入 `<wbr>`，避免手机端出现额外折行点（高亮管线处理）；
-- **首行注释弱化**：若首行整行是注释，套用 `titleLine`，以 `codeTitleColor`（`#8a919c`）和正常字重显示。
+- 首行注释与普通注释、行号共用 `#606a76`。
 
 ### 全主题统一浅灰终端
 
-7 个主题代码块统一 `codeBg:#e9edf1`、`codeHeaderBg:#dde2e7`、`codeBorder:#d2d8df`、`codeText:#3f4650`、`codeLabel:#8a919c`、`codeTitleColor:#8a919c` + 低饱和浅灰语法板；仅代码区使用浅灰底，文章正文与各主题强调色不变。
+7 个主题共用浅灰代码窗口，代码底色为 `#e9edf1`，顶栏为 `#dde2e7`，代码正文为 `#3f4650`，注释与行号为 `#606a76`。
 
 ### 语法高亮色板（低饱和浅灰）
 
 | 语义 | 取值 |
 |---|---|
-| comment / quote | `#8a919c` |
+| comment / quote | `#606a76` |
 | string / number / attr | `#9a6a16` |
 | keyword / meta | `#3f4650` |
 | title / function | `#3f4650` |
@@ -336,27 +338,27 @@ border-collapse:collapse; width:100%;
 margin:0 0 20px 0;
 
 /* th */
-background:#2273b8; color:#ffffff;
-font-size:15px; font-weight:bold; line-height:1.6; letter-spacing:0.3px;
-padding:8px 12px; border:1px solid #2273b8; text-align:left; white-space:nowrap;
+background:#f0f6fb; color:#1f5fa6;
+font-size:14px; font-weight:bold; line-height:24px; letter-spacing:0.3px;
+padding:8px; border:1px solid #d5e2ef; text-align:left; word-break:break-word;
 
 /* td */
-font-size:15px; line-height:1.6; color:#333;
-padding:8px 12px; border:1px solid #d5e2ef;   /* tableBorder */
+font-size:14px; line-height:24px; color:#333;
+padding:8px; border:1px solid #d5e2ef;
 text-align:left; vertical-align:top;
 
 /* 斑马纹：第 2、4… 数据行 td 前置 */
 background:#f0f6fb;                     /* zebraBg，默认回落 quoteBg */
 ```
 
-15px 密排档统一内容字号；padding 走 4px 网格。斑马纹直接写在 td 内联样式上（tr 样式粘贴易丢），表头行不参与。斑马底色独立 token `zebraBg`（默认取 `quoteBg`）：凝夜等深色引用块主题必须单独配浅斑纹色（凝夜 `#efeaf7`），否则深底撞上默认深字 `#333` 无法阅读。
+表头用浅底深字，偶数行的 `td` 使用主题斑马纹底色。优先保留 Markdown 指定的对齐方式。未指定时，纯数字和常见带单位数值列右对齐，其余列左对齐。
 
 ---
 
 ## 12. 分隔线
 
 ```css
-border:none; border-top:1px dashed #8a94a0;   /* gray，暖灰虚线 */
+border:none; border-top:1px dashed #657180;   /* gray，暖灰虚线 */
 width:100%; margin:40px 0;
 ```
 
@@ -375,7 +377,7 @@ palette: {
   primary, deep, light,       // 主色 / 深色（h1、h2、h4 文字）/ 亮色（预留浅主题色）
   accent,                     // 备用强调色
   quoteBg,                    // 引用底色（统一取浅一档）
-  codeBg, codeText, codeLabel, codeTitleColor,
+  codeBg, codeText,
   inlineCodeBg, inlineCodeText,
   tableBorder,
   syntax: lightMuted,             // 全主题统一低饱和浅灰色板
@@ -387,7 +389,7 @@ palette: {
 
 | id | 名称 | primary | deep → light | 引用底 | 代码底 | 行内代码 | 表边框 | 语法色板 |
 |---|---|---|---|---|---|---|---|---|
-| `blue-tech` | 蓝色科技 | `#2273b8` | `#1f5fa6 → #3a8ee6` | `#f0f6fb` | `#e9edf1` | `#f3f6f8/#4a7fa5` | `#d5e2ef` | 低饱和浅灰 |
+| `blue-tech` | 蓝色科技 | `#2273b8` | `#1f5fa6 → #3a8ee6` | `#f0f6fb` | `#e9edf1` | `#f3f6f8/#356485` | `#d5e2ef` | 低饱和浅灰 |
 | `orange-heart` | 橙心 | `#ff3502` | `#e6461f → #ff8052` | `#fdf3ee` | `#e9edf1` | `#ffece3/#d4380d` | `#ffd9cc` | 低饱和浅灰 |
 | `violet` | 姹紫 | `#5d3587` | `#4a2a6b → #8e5fc0` | `#f7f2fb` | `#e9edf1` | `#efe6f7/#6b3fa0` | `#e2d5f0` | 低饱和浅灰 |
 | `green` | 绿意 | `#0e8c64` | `#0a6b4c → #3fb88f` | `#f0f9f5` | `#e9edf1` | `#e6f4ef/#0e8c64` | `#cfe8df` | 低饱和浅灰 |
@@ -405,7 +407,7 @@ palette: {
   primary:'#1B365D', deep:'#16283f', light:'#3d5a80', accent:'#b08d57',
   text:'#3d3b36', gray:'#8a867d',
   quoteBg:'#f0eee4', quoteText:'#5c5a52',
-  codeBg:'#e9edf1', codeText:'#3f4650', codeLabel:'#8a919c', codeTitleColor:'#8a919c',
+  codeBg:'#e9edf1', codeText:'#3f4650',
   inlineCodeBg:'#efece1', inlineCodeText:'#1B365D',
   tableBorder:'#e3e0d3', syntax: lightMuted }
 
@@ -414,7 +416,7 @@ palette: {
   primary:'#007CFF', deep:'#002F5B', light:'#00A1FF', accent:'#DFC8F5',
   text:'#2b2f33', gray:'#707070',
   quoteBg:'#f2f8ff', quoteText:'#3a4750',
-  codeBg:'#e9edf1', codeText:'#3f4650', codeLabel:'#8a919c', codeTitleColor:'#8a919c',
+  codeBg:'#e9edf1', codeText:'#3f4650',
   inlineCodeBg:'#e8f3ff', inlineCodeText:'#007CFF',
   tableBorder:'#E1E3E6', syntax: lightMuted }
 ```
@@ -440,7 +442,7 @@ Kami 原生的暖纸背景（`#f5f4ed`）**不可移植**：微信正文区域�
 | 不用 ul/ol/li | 列表 → `<p>` + 标记 span（见 §7） |
 | 渐变降级 | 若使用 `linear-gradient`：纯色在前、渐变在后（当前输出无渐变） |
 | 空格保形 | 代码空格 → `\u00a0` |
-| 长行不折行 | 代码块保留原始换行（`white-space:nowrap` + `word-break:normal` + `overflow-wrap:normal`，旧环境以 `word-wrap:normal` 兼容），超长行由外层 `overflow-x:auto` 横向滚动；行内代码 `word-break:break-all` |
+| 长行不折行 | 代码块保留原始换行，超长行在单元格内通过 `overflow-x:auto` 横向滚动。行内代码使用 `overflow-wrap:anywhere` |
 | 外链无效 | 链接 → 主题色加粗文本 + 灰色小字原始 URL（裸链接不重复），`word-break:break-all` 防 justify 拉伸 |
 | 外链图无效 | 图片 → base64 内嵌（文件名匹配） |
 | 字体继承被打断 | 每个文字元素显式声明完整字体栈 |
@@ -456,7 +458,8 @@ Kami 原生的暖纸背景（`#f5f4ed`）**不可移植**：微信正文区域�
 | 文件 | 职责 |
 |---|---|
 | `src/core/themes.js` | 字体常量、语法色板、`buildTheme` 工厂、7 主题注册表、`getTheme` |
-| `src/core/render.js` | markdown-it 规则：h1 色块、h3 字符竖杆、引用卡片、列表短横线标记、代码窗口、表格、图注、容器包裹 |
+| `src/core/render.js` | 标题、强调、提示块、列表、代码、数值列和图注 |
 | `src/core/highlight.js` | hljs 高亮 → 逐行 token span（空格硬化在此） |
 | `src/composables/useFormatter.js` | themeId 状态（localStorage）、图片匹配、渲染调度 |
-| `test-render.mjs` | 回归测试：结构合规、多主题取色、表格、折行、图注格式、短横线标记、新主题注册 |
+| `test-render.mjs` | 排版和多主题渲染回归测试 |
+| `src/core/checkArticle.js` | 在独立文档中运行微信文章结构检测，保留原始 HTML |

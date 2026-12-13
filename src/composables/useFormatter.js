@@ -1,16 +1,29 @@
 import { ref, shallowRef, watch, computed } from 'vue'
 import { render } from '../core/render.js'
 import { createImageStore } from '../core/imageStore.js'
-import { themes, getTheme, DEFAULT_THEME_ID } from '../core/themes.js'
+import { themes, getTheme, DEFAULT_THEME_ID, defaults } from '../core/themes.js'
 
 const DRAFT_KEY = 'md-wechat-formatter:draft'
 const THEME_KEY = 'md-wechat-formatter:theme'
 const LINE_NUMBERS_KEY = 'md-wechat-formatter:line-numbers'
+const OPTIONS_KEY = 'md-wechat-formatter:layout'
+
+function readSettings() {
+  const settings = { ...defaults }
+  try {
+    const saved = JSON.parse(localStorage.getItem(OPTIONS_KEY))
+    for (const key of Object.keys(defaults)) {
+      if (typeof saved?.[key] === typeof defaults[key]) settings[key] = saved[key]
+    }
+  } catch { /* 无效设置使用默认值 */ }
+  return settings
+}
 
 export function useFormatter() {
   const markdown = ref(localStorage.getItem(DRAFT_KEY) || '')
   const themeId = ref(localStorage.getItem(THEME_KEY) || DEFAULT_THEME_ID)
   const showLineNumbers = ref(localStorage.getItem(LINE_NUMBERS_KEY) === 'true')
+  const settings = ref(readSettings())
   const html = shallowRef('')
   const warnings = ref([])
   const imageCount = ref(0)
@@ -28,7 +41,8 @@ export function useFormatter() {
     const env = {
       warnings: [],
       resolveImage: store.resolve,
-      theme: getTheme(themeId.value),
+      ...settings.value,
+      theme: getTheme(themeId.value, settings.value),
       showLineNumbers: showLineNumbers.value,
     }
     try {
@@ -61,6 +75,11 @@ export function useFormatter() {
     clearTimeout(timer)
     doRender()
   })
+
+  watch(settings, (v) => {
+    localStorage.setItem(OPTIONS_KEY, JSON.stringify(v))
+    refresh()
+  }, { deep: true })
 
   const toggleLineNumbers = () => {
     showLineNumbers.value = !showLineNumbers.value
@@ -97,5 +116,5 @@ export function useFormatter() {
     localStorage.removeItem(DRAFT_KEY)
   }
 
-  return { markdown, themeId, themes, showLineNumbers, toggleLineNumbers, html, warnings, imageCount, lastImagesInfo, stats, loadMarkdownFile, addImages, clear, refresh }
+  return { markdown, themeId, themes, settings, showLineNumbers, toggleLineNumbers, html, warnings, imageCount, lastImagesInfo, stats, loadMarkdownFile, addImages, clear, refresh }
 }

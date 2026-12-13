@@ -40,9 +40,13 @@ function fallbackCopyText(text) {
   return ok
 }
 
-export async function copyRichText(container) {
-  const htmlStr = container.innerHTML
-  const plain = container.innerText || ''
+export async function copyRichText(htmlStr) {
+  const container = document.createElement('div')
+  container.style.cssText = 'position:fixed;left:-10000px;top:0;width:677px;'
+  container.innerHTML = htmlStr
+  document.body.appendChild(container)
+  const plain = container.innerText
+  container.remove()
   if (navigator.clipboard && window.ClipboardItem) {
     try {
       await navigator.clipboard.write([
