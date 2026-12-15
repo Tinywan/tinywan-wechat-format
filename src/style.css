@@ -196,7 +196,7 @@ body {
   margin: 0 auto;
   border-radius: 20px;
   box-shadow: 0 0 0 6px #252521, 0 6px 24px #0002;
-  padding: 4px 0 24px;
+  padding-block: 4px 24px;
 }
 .preview-sheet.dark {
   background: #191919;
@@ -284,7 +284,8 @@ body {
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 0 0 1px #e8e6dc, 0 4px 24px rgba(0, 0, 0, 0.05);
-  padding: 8px 0 32px;
+  /* 模拟微信页面留白，仅作用于预览，正文 HTML 保持零内边距。 */
+  padding: 8px 16px 32px;
 }
 
 .empty {

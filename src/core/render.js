@@ -5,7 +5,7 @@ import { highlightToLines } from './highlight.js'
 const md = new MarkdownIt({ html: false, linkify: false, breaks: false })
 
 const notices = {
-  NOTE: ['提示', '#2273b8', '#f0f6fb'],
+  NOTE: ['提示', null, null],
   TIP: ['建议', '#137354', '#eff8f4'],
   WARNING: ['注意', '#995806', '#fff7e8'],
 }
@@ -176,7 +176,7 @@ rules.heading_close = (tokens, idx) => {
 
 rules.strong_open = (tokens, idx, opts, env) => {
   if (top(env) === 'footer' || inQuote(env) || top(env) === 'notice') return '<strong>'
-  return '<strong style="color:#222222;">'
+  return `<strong style="color:${th(env).colors.primary};">`
 }
 rules.highlight = (tokens, idx, opts, env) =>
   `<strong style="color:${th(env).colors.primary};">${esc(tokens[idx].content)}</strong>`
@@ -190,7 +190,9 @@ rules.blockquote_open = (tokens, idx, opts, env) => {
   env.quoteDepth += 1
   const t = th(env)
   if (notice) {
-    const [label, color, bg] = notice
+    const [label, rawColor, rawBg] = notice
+    const color = rawColor || t.colors.primary
+    const bg = rawBg || t.colors.zebraBg
     const box = t.blockquote.box.replace(t.colors.quoteBg, bg).replace(t.colors.primary, color)
     return `<section style="${box}color:#333;"><strong style="display:block;color:${color};margin-bottom:4px;">${label}</strong>`
   }

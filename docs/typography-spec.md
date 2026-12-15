@@ -43,6 +43,8 @@ margin: 0 auto;
 padding: 0;         /* 正文不附加左右留白，保留微信自身的页面边距 */
 ```
 
+手机和电脑预览通过外层 `.preview-sheet` 各留 16px 左右内边距。复制富文本、复制 HTML 和导出时只取正文，不包含预览外层。
+
 ---
 
 ## 4. 标题
@@ -74,7 +76,7 @@ padding: 0;         /* 正文不附加左右留白，保留微信自身的页面
 font-size: 20px;
 font-weight: bold;
 text-align: center;
-color: #1f5fa6;                 /* 主题深主色 deep */
+color: #2273b8;                 /* 主题主色 deep（与 primary 一致） */
 line-height: 30px;
 margin: 32px 0 24px 0;
 ```
@@ -154,7 +156,7 @@ margin:0 0 20px 0;
 
 | 元素 | 输出 | 说明 |
 |---|---|---|
-| `**加粗**` | `<strong>` | 正文深灰 `#222222`，引用和文末继承段落颜色 |
+| `**加粗**` | `<strong>` | 正文跟随主题主色 `primary`，引用、提示块和文末继承段落颜色 |
 | `==重点==` | `<strong>` | 主题色强调纯文本，代码内保留原样 |
 | `*斜体*` | `<em>` | 原样输出 |
 | `[链接](url)` | 主题色加粗 `<span>` + 灰色小字地址 | 公众号正文外链无效，链接文字保留 `color:${primary};font-weight:bold;word-break:break-all`，其后以 `（原始 URL）` 形式附灰色小字（12px / 22px / gray / `word-break:break-all`）供读者追溯；链接文字与 href 相同（裸链接）或为 `mailto:` 时不重复附地址 |
@@ -163,7 +165,7 @@ margin:0 0 20px 0;
 ### 行内代码
 
 ```css
-background:#f3f6f8; color:#356485;   /* blue-tech 取值 */
+background:#f3f6f8; color:#2273b8;   /* blue-tech 取值 */
 border-radius:4px; padding:2px 4px;
 font-size:14px; font-family:Consolas,Menlo,monospace;
 word-break:normal; overflow-wrap:anywhere;
@@ -214,7 +216,7 @@ margin:0 0 8px 8px;                     /* 项距 8px；整体左缩进 8px，�
 
 ## 8. 引用块
 
-普通引用沿用主题色。引用首行可使用 `[!NOTE]`、`[!TIP]` 或 `[!WARNING]`，分别显示蓝色提示、绿色建议和琥珀色注意。
+普通引用沿用主题色。引用首行可使用 `[!NOTE]`、`[!TIP]` 或 `[!WARNING]`，其中 `[!NOTE]` 提示块跟随当前主题主色与浅底，`[!TIP]` 与 `[!WARNING]` 分别显示绿色建议和琥珀色注意。
 
 ```css
 /* 外框：显式指定 font-size 与 line-height，消除微信 #2.3.2 对包含多行文本的 section 容器的误判 */
@@ -338,7 +340,7 @@ border-collapse:collapse; width:100%;
 margin:0 0 20px 0;
 
 /* th */
-background:#f0f6fb; color:#1f5fa6;
+background:#f0f6fb; color:#2273b8;
 font-size:14px; font-weight:bold; line-height:24px; letter-spacing:0.3px;
 padding:8px; border:1px solid #d5e2ef; text-align:left; word-break:break-word;
 
@@ -389,13 +391,13 @@ palette: {
 
 | id | 名称 | primary | deep → light | 引用底 | 代码底 | 行内代码 | 表边框 | 语法色板 |
 |---|---|---|---|---|---|---|---|---|
-| `blue-tech` | 蓝色科技 | `#2273b8` | `#1f5fa6 → #3a8ee6` | `#f0f6fb` | `#e9edf1` | `#f3f6f8/#356485` | `#d5e2ef` | 低饱和浅灰 |
-| `orange-heart` | 橙心 | `#ff3502` | `#e6461f → #ff8052` | `#fdf3ee` | `#e9edf1` | `#ffece3/#d4380d` | `#ffd9cc` | 低饱和浅灰 |
-| `violet` | 姹紫 | `#5d3587` | `#4a2a6b → #8e5fc0` | `#f7f2fb` | `#e9edf1` | `#efe6f7/#6b3fa0` | `#e2d5f0` | 低饱和浅灰 |
-| `green` | 绿意 | `#0e8c64` | `#0a6b4c → #3fb88f` | `#f0f9f5` | `#e9edf1` | `#e6f4ef/#0e8c64` | `#cfe8df` | 低饱和浅灰 |
-| `night` | 凝夜 | `#b39ddb` | `#5e35b1 → #7e57c2` | `#232733` | `#e9edf1` | `#2b3040/#b39ddb` | `#3a4152` | 低饱和浅灰 |
-| `kami-paper` | 暖纸 | `#1B365D` | `#16283f → #3d5a80` | `#f0eee4` | `#e9edf1` | `#efece1/#1B365D` | `#e3e0d3` | 低饱和浅灰 |
-| `kimi-blue` | Kimi 蓝 | `#007CFF` | `#002F5B → #00A1FF` | `#f2f8ff` | `#e9edf1` | `#e8f3ff/#007CFF` | `#E1E3E6` | 低饱和浅灰 |
+| `blue-tech` | 蓝色科技 | `#2273b8` | `#2273b8 → #3a8ee6` | `#f0f6fb` | `#e9edf1` | `#f3f6f8/#2273b8` | `#d5e2ef` | 低饱和浅灰 |
+| `orange-heart` | 橙心 | `#ff3502` | `#ff3502 → #ff8052` | `#fdf3ee` | `#e9edf1` | `#ffece3/#ff3502` | `#ffd9cc` | 低饱和浅灰 |
+| `violet` | 姹紫 | `#5d3587` | `#5d3587 → #8e5fc0` | `#f7f2fb` | `#e9edf1` | `#efe6f7/#5d3587` | `#e2d5f0` | 低饱和浅灰 |
+| `green` | 绿意 | `#0e8c64` | `#0e8c64 → #3fb88f` | `#f0f9f5` | `#e9edf1` | `#e6f4ef/#0e8c64` | `#cfe8df` | 低饱和浅灰 |
+| `night` | 凝夜 | `#5e35b1` | `#5e35b1 → #7e57c2` | `#232733` | `#e9edf1` | `#2b3040/#b39ddb` | `#d5c8ec` | 低饱和浅灰 |
+| `kami-paper` | 暖纸 | `#1B365D` | `#1B365D → #3d5a80` | `#f0eee4` | `#e9edf1` | `#efece1/#1B365D` | `#e3e0d3` | 低饱和浅灰 |
+| `kimi-blue` | Kimi 蓝 | `#007CFF` | `#007CFF → #00A1FF` | `#f2f8ff` | `#e9edf1` | `#e8f3ff/#007CFF` | `#cfe3ff` | 低饱和浅灰 |
 
 「凝夜」为暗色主题，额外覆盖 `quoteText:#cfd4e3`、`quoteGray:#8b93a7`，避免浅字落在深底上不可读。
 
@@ -404,21 +406,21 @@ palette: {
 ```js
 // kami-paper 暖纸 —— Kami 油墨蓝 #1B365D 唯一强调色，暖黄灰中性色
 { id:'kami-paper', name:'暖纸',
-  primary:'#1B365D', deep:'#16283f', light:'#3d5a80', accent:'#b08d57',
+  primary:'#1B365D', deep:'#1B365D', light:'#3d5a80', accent:'#b08d57',
   text:'#3d3b36', gray:'#8a867d',
   quoteBg:'#f0eee4', quoteText:'#5c5a52',
   codeBg:'#e9edf1', codeText:'#3f4650',
   inlineCodeBg:'#efece1', inlineCodeText:'#1B365D',
   tableBorder:'#e3e0d3', syntax: lightMuted }
 
-// kimi-blue —— Kimi 品牌蓝 #007CFF + 深海军蓝 #002F5B，干净中性灰
+// kimi-blue —— Kimi 品牌蓝 #007CFF 统一主色与标题色，浅蓝细线
 { id:'kimi-blue', name:'Kimi 蓝',
-  primary:'#007CFF', deep:'#002F5B', light:'#00A1FF', accent:'#DFC8F5',
+  primary:'#007CFF', deep:'#007CFF', light:'#00A1FF', accent:'#DFC8F5',
   text:'#2b2f33', gray:'#707070',
   quoteBg:'#f2f8ff', quoteText:'#3a4750',
   codeBg:'#e9edf1', codeText:'#3f4650',
   inlineCodeBg:'#e8f3ff', inlineCodeText:'#007CFF',
-  tableBorder:'#E1E3E6', syntax: lightMuted }
+  tableBorder:'#cfe3ff', syntax: lightMuted }
 ```
 
 ### 容器底色限制

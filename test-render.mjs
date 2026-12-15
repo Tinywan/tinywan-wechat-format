@@ -33,13 +33,13 @@ const checks = [
     const { style } = JSDOM.fragment(render('正文', { theme })).firstElementChild
     return style.paddingLeft === '0px' && style.paddingRight === '0px'
   })],
-  ['h1 极简居中 20px', html.includes('font-size:20px;font-weight:bold;text-align:center;color:#1f5fa6;line-height:30px')],
-  ['h2 居中样式', html.includes('font-size:18px;font-weight:bold;text-align:center;color:#1f5fa6;line-height:28px')],
+  ['h1 极简居中 20px', html.includes('font-size:20px;font-weight:bold;text-align:center;color:#2273b8;line-height:30px')],
+  ['h2 居中样式', html.includes('font-size:18px;font-weight:bold;text-align:center;color:#2273b8;line-height:28px')],
   ['h2 数字色块', html.includes('border:1px solid #2273b8;border-radius:4px;color:#2273b8;font-weight:bold')],
   ['h2 等宽底横线', html.includes('border-bottom:1px solid #d5e2ef;padding-bottom:6px;')],
   ['色块序号 01', html.includes('<span style="display:inline-block;width:26px;height:26px;') && html.includes('>01</span>')],
   ['h3 字符竖杆防微信清除且基线对齐', html.includes('<span style="display:inline-block;width:4px;color:#2273b8;font-weight:bold;font-size:16px;line-height:24px;margin-right:8px;vertical-align:0;font-family:Optima,PingFangSC-regular,serif;">▎</span>')],
-  ['h4 小方块标记', h4Html.includes('<h4 style="font-size:15px;font-weight:bold;text-align:left;color:#1f5fa6;') && h4Html.includes('>▪</span>&nbsp;次级小节</h4>')],
+  ['h4 小方块标记', h4Html.includes('<h4 style="font-size:15px;font-weight:bold;text-align:left;color:#2273b8;') && h4Html.includes('>▪</span>&nbsp;次级小节</h4>')],
   ['正文 15px', html.includes('font-size:15px;line-height:26px;letter-spacing:0.3px;color:#333')],
   ['提示框底色', html.includes('background:#f0f6fb')],
   ['引用块 3px 边线', html.includes('background:#f0f6fb;border-left:3px solid #2273b8;border-radius:6px;padding:16px')],
@@ -62,7 +62,7 @@ const checks = [
   ['代码行显式左对齐防微信两端对齐', html.includes('font-family:Consolas,Menlo,monospace;text-align:left;white-space:nowrap;') && html.includes('padding:12px 16px 16px;text-align:left;white-space:nowrap;')],
   ['微信代码行使用块级 span 且不折行', html.includes('<span style="display:block;font-size:13px;line-height:22px;color:#3f4650;') && html.includes('white-space:nowrap;word-break:normal;word-wrap:normal;overflow-wrap:normal') && !html.includes('white-space:pre-wrap')],
   ['代码空格硬化且不插入折行点', html.includes('\u00a0') && !html.includes('<wbr>')],
-  ['行内代码', html.includes('background:#f3f6f8;color:#356485') && html.includes('padding:2px 4px;font-size:14px;font-family:Consolas')],
+  ['行内代码', html.includes('background:#f3f6f8;color:#2273b8') && html.includes('padding:2px 4px;font-size:14px;font-family:Consolas')],
   ['链接断行', linkHtml.includes('font-weight:bold;word-break:break-all')],
   ['链接附原始地址', linkHtml.includes('（https://example.com/long/path）')],
   ['链接地址灰色小字', linkHtml.includes('font-size:12px;line-height:22px;color:#657180;word-break:break-all;')],
@@ -84,7 +84,7 @@ const checks = [
   ['全文无 border-radius:50%', !html.includes('border-radius:50%')],
   ['列表悬挂缩进', html.includes('padding-left:14px;text-indent:-14px')],
   ['图注格式', imgHtml.includes('图 1 · 架构图')],
-  ['strong 深灰无下划线', html.includes('<strong style="color:#222222;">') && !html.includes('border-bottom:1px dashed')],
+  ['strong 主题主色无下划线', html.includes('<strong style="color:#2273b8;">') && !html.includes('border-bottom:1px dashed')],
   ['图片圆角', imgHtml.includes('border-radius:8px')],
   ['无 ul/ol 标签', !/<\/?(ul|ol)[\s>]/.test(html)],
   ['无 class 属性', !/class=/.test(html)],
@@ -105,11 +105,22 @@ checks.push(
   ['橙心主题主色', orangeHtml.includes('#ff3502') && orangeHtml.includes('background:#fdf3ee')],
   ['橙心主题描边', orangeHtml.includes('border:1px solid #ff3502;border-radius:4px;color:#ff3502')],
   ['凝夜主题引用块', nightHtml.includes('background:#232733') && nightHtml.includes('color:#cfd4e3')],
+  ['凝夜主题主色与边框统一', (() => {
+    const night = getTheme('night')
+    return night.colors.primary === '#5e35b1' && night.colors.deep === '#5e35b1' && night.h2Wrap.includes('border-bottom:1px solid #d5c8ec')
+  })()],
   ['凝夜主题斑马纹浅底', render('| A | B |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n', { theme: getTheme('night') }).includes('background:#efeaf7;font-size:14px;line-height:24px;color:#333')],
 )
 checks.push(
   ['暖纸主题注册', !!getTheme('kami-paper') && getTheme('kami-paper').colors.primary === '#1B365D'],
   ['Kimi 蓝主题注册', !!getTheme('kimi-blue') && getTheme('kimi-blue').colors.primary === '#007CFF'],
+  ['所有主题主色与标题色统一', themes.every(({ id, theme }) => theme.colors.deep === theme.colors.primary && (id === 'night' || theme.colors.inlineCodeText === theme.colors.primary))],
+  ['NOTE 提示块跟随当前主题色', (() => {
+    const kimiNote = render('> [!NOTE] 提示内容', { theme: getTheme('kimi-blue') })
+    const nightNote = render('> [!NOTE] 提示内容', { theme: getTheme('night') })
+    return kimiNote.includes('color:#007CFF') && kimiNote.includes('background:#f2f8ff')
+      && nightNote.includes('color:#5e35b1') && nightNote.includes('background:#efeaf7')
+  })()],
 )
 for (const t of themes) {
   const out = render(md, { theme: t.theme })
@@ -122,7 +133,7 @@ for (const t of themes) {
 // ---------- 表格 ----------
 const tableHtml = render('| 通知 | 触发时机 |\n|---|---|\n| Launch | 调度器启动时 |\n| Suspend | 挂起前 |\n')
 checks.push(
-  ['表格表头浅底深字', tableHtml.includes('<th style="background:#f0f6fb;color:#1f5fa6')],
+  ['表格表头浅底深字', tableHtml.includes('<th style="background:#f0f6fb;color:#2273b8')],
   ['表格表头自适应换行', tableHtml.includes('text-align:left;word-break:break-word;font-family:')],
   ['表格单元格边框', tableHtml.includes('border:1px solid #d5e2ef')],
   ['表格斑马纹', tableHtml.includes('background:#f0f6fb;font-size:14px;line-height:24px')],
@@ -145,7 +156,7 @@ const photos = render('![封面](a.jpg)\n\n![截图](b.jpg)', { cover: true })
 checks.push(
   ['正文段距 20px', html.includes('text-align:justify;margin:0 0 20px 0;')],
   ['主标题可隐藏', !rich.includes('<h1') && rich.includes('正文')],
-  ['普通加粗和主题强调分开', rich.includes('color:#222222;">术语</strong>') && rich.includes('color:#2273b8;">结论</strong>')],
+  ['加粗与重点语法均跟随主题色', rich.includes('color:#2273b8;">术语</strong>') && rich.includes('color:#2273b8;">结论</strong>')],
   ['重点语法保留行内代码并转义 HTML', rich.includes('==代码==') && render('==<img>==').includes('&lt;img&gt;')],
   ['三种提示块及其正文', ['建议', '提示', '注意', '第一步', '说明', '注意版本'].every(s => rich.includes(s)) && !rich.includes('[!')],
   ['未知引用类型保留', render('> [!CUSTOM] 内容').includes('[!CUSTOM]')],
